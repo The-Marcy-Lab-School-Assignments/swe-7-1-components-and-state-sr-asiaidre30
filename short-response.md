@@ -10,11 +10,14 @@ What is a React component, and what is JSX? Explain how JSX differs from plain H
 
 **Your answer:**
 
-A React component is basically a reusable piece of the UI, like a building block for your app. JSX is the syntax React uses that looks like HTML, but it’s actually JavaScript under the hood.
+A React component is a reusable piece of a user interface that can contain its own structure and behavior. JSX is a syntax that allows us to write HTML-like elements inside JavaScript when building React components. Unlike plain HTML, JSX can include JavaScript expressions inside curly braces and uses some different attributes, such as `className` instead of `class`. For example, a React component can use a JavaScript variable inside JSX to display a name dynamically.
 
-The difference is that JSX lets you mix JavaScript into your layout, like putting variables or logic inside curly braces. It also has small differences like using className instead of class.
-For example, you could have a component that shows a greeting and inserts someone’s name dynamically instead of hardcoding it.
+```jsx
+const Greeting = () => {
+  const name = "Asia";
 
+  return <h1>Hello, {name}!</h1>;
+};
 ---
 
 ## Question 2 — The Build Step and Vite
@@ -23,8 +26,9 @@ A browser cannot run a `.jsx` file directly. Why not? Explain the role of a buil
 
 **Your answer:**
 
-A browser cant run `.jsx` files because JSX isnt real Javascript, its more like a shortcut that needs to be translated first. The build step is what converts that JSX into regular JavaScript that the browser understands. When people say “compile,” they just mean turning your code into a version that can actually run.
-So basically, tools like Vite take your React code and transform it behind the scenes so the browser can read it properly.
+A browser cannot run a .jsx file directly because JSX is not standard JavaScript that the browser can understand by itself. The build step transforms JSX and other source code into JavaScript that the browser can run. When we say code is being compiled, we mean that the source code is being transformed into a format that can be executed by the browser. Tools like Vite perform this process during development and can create browser-ready files in a build output such as the dist directory.
+
+
 
 ---
 
@@ -34,9 +38,11 @@ What does `useState` return, and what are the two things you get back from it? D
 
 **Your answer:**
 
-useState gives you two things: the current value of your state and a function to update it. You use the value to show something on the screen, and the function to change it when something happens, like a button click. When you update the state, React automatically re-renders the component so the UI updates.
+useState returns an array containing two values: the current state value and a setter function that updates that state. We can use the state value to render data in the component's JSX. We use the setter function when we want to update the state, such as when a user clicks a button. When the setter function updates the state, React re-renders the component so the updated value appears on the screen.
 
-For example, you might have a number that increases every time a button is clicked—the value shows the number, and the function updates it.
+For example:
+const [count, setCount] = useState(0);
+Here, count is the current value and setCount is the function used to update it.
 
 ---
 
@@ -46,8 +52,7 @@ What does it mean to "lift state up," and when is it necessary? Use a concrete e
 
 **Your answer:**
 
-Lifting state up means moving state to a parent component so multiple components can share it. You do this when different parts of your app need the same data and need to stay in sync. Instead of each component having its own version, the parent controls it and passes it down.
-For example, if one part of your app is typing something and another part is displaying it, they both need access to the same value, so the state lives in the parent.
+Lifting state up means moving state from a child component into their closest common parent so multiple components can use the same data. This is necessary when two sibling components need to access or update the same piece of information. For example, a parent component could store a user's search text and pass the value to one child that displays it while passing a handler function to another child that updates it. This keeps both components synchronized because the shared state is controlled by the parent.
 
 ---
 
@@ -79,9 +84,27 @@ const ShoppingList = () => {
 
 **Your answer:**
 
-The problem is that the code is directly changing the original array instead of making a new one. React doesn’t like when you mutate state like that because it won’t always detect the change. Even though the data technically changes, React might not re-render the UI.
+The problem is that items.push("cherries") directly mutates the existing state array. After that, setItems(items) passes the same array reference back to React instead of creating a new array. React uses reference equality to help determine whether state has changed, so passing the same array reference can prevent the component from re-rendering. The solution is to create a new array with the existing items and "cherries" and pass that new array to the setter.
+The corrected code is:
+const ShoppingList = () => {
+ const [items, setItems] = useState(["apples", "bananas"]);
 
-The fix is to create a new array when adding the new item instead of modifying the old one. That way React sees it as a new value and updates the screen.
-For example, instead of adding something to the same list, you make a brand new list that includes the old items plus the new one.
+ const addItem = () => {
+   setItems([...items, "cherries"]);
+ };
+
+ return (
+   <>
+     <ul>
+       {items.map((item, i) => (
+         <li key={i}>{item}</li>
+       ))}
+     </ul>
+
+     <button onClick={addItem}>Add Cherries</button>
+   </>
+ );
+};
+The corrected code creates a new array using the spread operator. Because the new array has a different reference from the old state, React can detect the state change and re-render the component with "cherries" added.
 
 ---
